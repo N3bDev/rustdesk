@@ -77,6 +77,10 @@ pub mod video_service;
 #[cfg(all(target_os = "windows", feature = "flutter"))]
 pub mod printer_service;
 
+// WebAuthn / passkey relay (Mason Witt) — see webauthn_proxy::start_pipe_server.
+#[cfg(target_os = "windows")]
+pub mod webauthn_proxy;
+
 pub type Childs = Arc<Mutex<Vec<std::process::Child>>>;
 type ConnMap = HashMap<i32, ConnInner>;
 

@@ -2068,6 +2068,10 @@ impl<T: InvokeUiSession> Remote<T> {
                     }
                     self.handler.handle_terminal_response(response);
                 }
+                #[cfg(target_os = "windows")]
+                Some(message::Union::WebauthnRelay(relay)) => {
+                    crate::client::webauthn_local::handle_peer_relay(relay, peer).await;
+                }
                 _ => {}
             }
         }

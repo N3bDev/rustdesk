@@ -93,6 +93,9 @@ pub mod file_trait;
 pub mod helper;
 pub mod io_loop;
 pub mod screenshot;
+// WebAuthn / passkey relay (Mason Witt) — see webauthn_local::handle_peer_relay.
+#[cfg(target_os = "windows")]
+pub mod webauthn_local;
 
 pub const MILLI1: Duration = Duration::from_millis(1);
 pub const SEC30: Duration = Duration::from_secs(30);

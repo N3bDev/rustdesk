@@ -1,0 +1,38 @@
+[package]
+name = "webauthn_hook"
+version = "0.1.0"
+edition = "2021"
+authors = ["Mason Witt"]
+description = "RustDesk WebAuthn / CTAP2 passkey relay shim. Injected into browser processes on the controlled side; detours webauthn.dll exports to a named pipe served by the RustDesk service."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ciborium = "0.2"
+log = "0.4"
+once_cell = "1"
+thiserror = "1.0"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_SystemServices",
+] }
+# Inline detour engine. Kept optional behind `real-hook` so the crate type-checks
+# on non-Windows hosts and so the IPC/CBOR code can be unit-tested without the
+# detour engine present.
+minhook-sys = { version = "0.1", optional = true }
+
+[features]
+default = []
+# Enables MinHook detour install/remove. Without this, lib.rs builds the
+# IPC/CBOR surface only; useful for dev-time check + tests on non-Windows.
+real-hook = ["dep:minhook-sys"]

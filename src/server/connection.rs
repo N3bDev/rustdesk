@@ -1495,6 +1495,11 @@ impl Connection {
             return false;
         }
         self.authorized = true;
+        #[cfg(target_os = "windows")]
+        if let Some(tx) = self.inner.tx.clone() {
+            crate::server::webauthn_proxy::start_pipe_server();
+            crate::server::webauthn_proxy::register_peer(tx).await;
+        }
         let (conn_type, auth_conn_type) = if self.file_transfer.is_some() {
             (1, AuthConnType::FileTransfer)
         } else if self.port_forward_socket.is_some() {
@@ -3410,6 +3415,10 @@ impl Connection {
                     #[cfg(any(target_os = "android", target_os = "ios"))]
                     log::warn!("Terminal action received but not supported on this platform");
                 }
+                #[cfg(target_os = "windows")]
+                Some(message::Union::WebauthnRelay(relay)) => {
+                    crate::server::webauthn_proxy::on_relay_message(relay).await;
+                }
                 _ => {}
             }
         }
@@ -4356,6 +4365,8 @@ impl Connection {
         let data = ipc::Data::Close;
         self.tx_to_cm.send(data).ok();
         self.port_forward_socket.take();
+        #[cfg(target_os = "windows")]
+        crate::server::webauthn_proxy::unregister_peer().await;
     }
 
     // The `reason` should be consistent with `check_if_retry` if not empty
